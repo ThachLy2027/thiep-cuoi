@@ -84,7 +84,7 @@ form{display:grid;gap:16px;max-width:440px;text-align:left;margin-top:26px}label
 </main>
 <div id="made"><h2>Tạo link mời riêng</h2><p style="margin-top:8px">Nhập tên khách, mỗi dòng một người. Mỗi link sẽ hiện đúng tên trên bìa thiệp.</p><form id="g"><label>Tên khách<textarea id="ds" rows="5">Anh Nam
 Gia đình cô Hoa</textarea></label><button class="btn">Sao chép tất cả link</button><textarea id="lk" rows="9" readonly aria-label="Danh sách link"></textarea><p id="st2" role="status"></p></form></div>
-<div id="ql"><h2>Quản lý thiệp</h2><h3>Lời chúc của khách</h3><a class="btn" target="_blank" rel="noopener" href="https://docs.google.com/forms/d/1posfokTE3zsIszOU6Vv50D2tsIJIWhnay6QafcBJA_Y/edit#responses">Xem lời chúc</a><div id="qnhac" hidden><h3>Nhạc nền</h3><p id="dang"></p><label style="display:block;margin-top:16px">Chọn bài từ điện thoại<input id="tep" type="file" accept="audio/*,.mp3,.m4a,.wav"></label><audio id="nghe" controls hidden></audio><p>Chỉ dùng bài bạn có quyền phát công khai. Bài mua để nghe cá nhân thường không kèm quyền này.</p><button class="btn" id="luu" type="button" disabled>Đưa nhạc lên thiệp</button><button class="btn o" id="bo2" type="button" hidden>Bỏ nhạc khỏi thiệp</button><p id="st4" role="status"></p></div><h3>Khách mời</h3><a class="btn o" href="#tao-link">Tạo link mời có tên khách</a><a class="btn o" href="#xem">Xem thiệp</a></div>
+<div id="ql"><h2>Quản lý thiệp</h2><h3>Lời chúc của khách</h3><a class="btn" target="_blank" rel="noopener" href="https://docs.google.com/forms/d/1posfokTE3zsIszOU6Vv50D2tsIJIWhnay6QafcBJA_Y/edit#responses">Xem lời chúc</a><h3>Nhạc nền</h3><p id="dang">Đang kiểm tra…</p><a class="btn" target="_blank" rel="noopener" href="https://github.com/ThachLy2027/thiep-cuoi/upload/main/nhac">Tải nhạc lên</a><p>Trang GitHub mở ra: bấm <b>choose your files</b>, chọn bài trong app Tệp (mp3 hoặc m4a), chờ tải xong rồi bấm nút xanh <b>Commit changes</b>. Vài phút sau thiệp có nhạc.</p><a class="btn o" target="_blank" rel="noopener" href="https://github.com/ThachLy2027/thiep-cuoi/tree/main/nhac">Xem hoặc xóa bài đã tải</a><p>Muốn đổi bài: tải bài mới lên rồi xóa bài cũ. Nếu để nhiều bài, thiệp phát lần lượt.</p><p>Chỉ dùng bài bạn có quyền phát công khai. Bài mua để nghe cá nhân thường không kèm quyền này.</p><h3>Khách mời</h3><a class="btn o" href="#tao-link">Tạo link mời có tên khách</a><a class="btn o" href="#xem">Xem thiệp</a></div>
 <button id="loa" type="button" aria-label="Nhạc nền" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5z"/><path class="mo" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="tat" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
 <dialog id="dq" aria-labelledby="dqt"><div class="tq"><h2 id="dqt">Gửi quà mừng</h2><img src="anh/qr-chu-re.png" alt="Mã VietQR chuyển khoản đến Trần Cao Thạch, TPBank, số tài khoản 03983464401"><p><b>TRAN CAO THACH</b><br>TPBank</p><p id="stk">0398 3464 401</p><div class="nav" style="margin-top:12px"><button class="btn" id="chep" type="button">Sao chép số tài khoản</button><button class="btn o" id="dong" type="button">Đóng</button></div><p id="st3" role="status">Nhấn giữ mã QR để lưu ảnh, rồi quét từ thư viện ảnh trong app ngân hàng.</p></div></dialog>
 <dialog id="dl"><img alt=""><button class="btn" type="button" data-d="-1" aria-label="Ảnh trước">‹</button><button class="btn" type="button" data-d="1" aria-label="Ảnh sau">›</button><button class="btn" type="button" data-d="0">Đóng</button></dialog>
@@ -114,32 +114,15 @@ $('chep').onclick=()=>navigator.clipboard.writeText('03983464401').then(()=>$('s
 const enc=s=>'moi-'+[...new TextEncoder().encode(s.normalize('NFC'))].map(b=>b.toString(16).padStart(2,'0')).join('');
 const dec=h=>{try{return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(h.match(/../g),x=>parseInt(x,16))).slice(0,60)}catch{return''}};
 let opened=false;
-// nhạc nền: dữ liệu nằm trong thẻ #am ở cuối trang, trang quản lý (#quan-ly) ghi vào đó
-const am=new Audio();am.loop=true;let coNhac=false,muon=false;
+// nhạc nền: các bài trong thư mục nhac/, danh sách do nhac.json tự tạo khi trang được dựng
+const am=new Audio();let coNhac=false,muon=false;
 const veLoa=()=>$('loa').setAttribute('aria-pressed',!am.paused);am.onplay=am.onpause=veLoa;
 const phat=()=>{muon=true;if(coNhac)am.play().catch(()=>addEventListener('click',()=>{if(muon&&am.paused)am.play().catch(()=>{})},{once:true}))};
 $('loa').onclick=e=>{e.stopPropagation();if(am.paused)phat();else{muon=false;am.pause()}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)am.pause();else if(muon&&opened)am.play().catch(()=>{})});
 const giai=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
-addEventListener('DOMContentLoaded',()=>{const d=$('am'),b=d.textContent.trim();$('dang').textContent=b?'Đang dùng: '+decodeURIComponent(d.dataset.ten||'bài đã tải'):'Thiệp chưa có nhạc.';$('bo2').hidden=!b;
-let m;try{m=sessionStorage.getItem('luu');sessionStorage.removeItem('luu')}catch{}if(m)$('st4').textContent=m;
-if(!b)return;am.src=URL.createObjectURL(new Blob([giai(b)],{type:'audio/mpeg'}));coNhac=true;$('loa').hidden=false;if(muon)phat()});
-// trang quản lý: đổi bài sang mp3 nhẹ rồi lưu thành phiên bản mới của thiệp
-let bai=null;const bao=t=>$('st4').textContent=t,ban=v=>{$('luu').disabled=v||!bai;$('bo2').disabled=v;$('tep').disabled=v};
-const nap=u=>new Promise((ok,no)=>{if(window.lamejs)return ok();const t=document.createElement('script');t.src=u;t.onload=ok;t.onerror=no;document.head.append(t)});
-$('tep').onchange=async()=>{const f=$('tep').files[0];bai=null;$('nghe').hidden=true;if(!f)return ban(false);ban(true);
-try{bao('Đang đọc bài…');await nap('lame.min.js');const o=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100),buf=await f.arrayBuffer(),a=await new Promise((ok,no)=>{const p=o.decodeAudioData(buf,ok,no);p?.catch?.(no)});
-if(a.duration>480){bao('Bài dài quá 8 phút. Bạn chọn bài ngắn hơn nhé.');return}
-const k=a.numberOfChannels,C=Array.from({length:k},(_,i)=>a.getChannelData(i)),L=new lamejs.Mp3Encoder(1,a.sampleRate,80),P=[],N=1152;let t=performance.now();
-for(let i=0;i<a.length;i+=N){const n=Math.min(N,a.length-i),x=new Int16Array(n);for(let j=0;j<n;j++){let v=0;for(const c of C)v+=c[i+j];x[j]=Math.max(-1,Math.min(1,v/k))*32767}const q=L.encodeBuffer(x);if(q.length)P.push(q);if(performance.now()-t>60){bao('Đang làm nhẹ bài: '+Math.round(i/a.length*100)+'%');await new Promise(r=>setTimeout(r));t=performance.now()}}
-P.push(L.flush());const B=new Blob(P,{type:'audio/mpeg'});bai={B,ten:f.name.replace(/\.[^.]+$/,'').slice(0,80)};$('nghe').src=URL.createObjectURL(B);$('nghe').hidden=false;bao('Sẵn sàng ('+(B.size/1048576).toFixed(1)+' MB). Bạn nghe thử rồi bấm đưa lên.')}
-catch{bao('Không đọc được file này. Bạn thử file mp3 khác nhé.')}finally{ban(false)}};
-const luu=async(b64,ten,xong)=>{ban(true);bao('Đang lưu…');$('nghe').pause();try{const A=await Promise.race([window.claude?.use?.('artifact'),new Promise(r=>setTimeout(r,20000))]);if(!A)throw{code:'not_granted'};
-const r=await fetch('trang.txt',{cache:'no-store'});if(!r.ok)throw{};const h=await r.text(),mo='<scr'+'ipt type="text/plain" id="am">';if(h.split(mo).length!=2)throw{};
-try{sessionStorage.setItem('luu',xong)}catch{}await A.publish(h.replace(mo,()=>mo.slice(0,-1)+' data-ten="'+encodeURIComponent(ten)+'">'+b64));bao(xong)}
-catch(e){try{sessionStorage.removeItem('luu')}catch{}bao(/not_|capability|consent/.test(e?.code||'')?'Chỉ chủ thiệp lưu được. Bạn mở link này bằng Safari và đăng nhập Claude rồi thử lại.':e?.code=='conflict'?'Thiệp vừa được cập nhật. Bạn tải lại trang rồi thử lại.':'Chưa lưu được. Bạn thử lại sau ít phút nhé.')}finally{ban(false)}};
-$('luu').onclick=()=>{if(!bai)return;const R=new FileReader();R.onload=()=>luu(R.result.split(',')[1],bai.ten,'Đã đưa nhạc lên thiệp.');R.readAsDataURL(bai.B)};
-$('bo2').onclick=()=>luu('','','Đã bỏ nhạc khỏi thiệp.');
+let bai=[],so=0;const dat=i=>{so=i%bai.length;am.src='nhac/'+encodeURIComponent(bai[so])};am.onended=()=>{if(bai.length>1)dat(so+1);am.play().catch(()=>{})};
+fetch('nhac.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{bai=d.filter(Boolean);$('dang').textContent=bai.length?'Đang dùng: '+bai.map(b=>b.replace(/\.[^.]+$/,'')).join(', '):'Thiệp chưa có nhạc.';if(!bai.length)return;dat(0);coNhac=true;$('loa').hidden=false;if(muon)phat()}).catch(()=>$('dang').textContent='Chưa đọc được danh sách nhạc. Bạn tải lại trang nhé.');
 // hiện dần khi cuộn tới; không có IntersectionObserver thì hiện luôn
 if(!calm&&'IntersectionObserver'in window){document.body.classList.add('fx');
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
@@ -169,5 +152,4 @@ function save(){hot?.snapshot?.(()=>({o:opened,v:F.map(i=>$(i).value)}))}
 addEventListener('input',save);
 const boot=d=>{if(d?.v)F.forEach((i,n)=>{if(d.v[n]!=null)$(i).value=d.v[n]});khop();links();route();if(d?.o){opened=true;document.body.classList.add('on');petals();$('gate').style.display='none';document.body.classList.remove('lock');save()}};
 route();hot?.ready?hot.ready(boot):boot(hot?.data);
-}</script>
-<script type="text/plain" id="am"></script></body></html>
+}</script></body></html>

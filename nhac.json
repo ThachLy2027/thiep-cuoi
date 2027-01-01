@@ -1,0 +1,3 @@
+---
+---
+[{% for f in site.static_files %}{% assign p = f.path | slice: 0, 6 %}{% assign e = f.extname | downcase %}{% if p == "/nhac/" %}{% if e == ".mp3" or e == ".m4a" or e == ".wav" or e == ".aac" %}{{ f.name | jsonify }},{% endif %}{% endif %}{% endfor %}null]
