@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Đang mở</title>
+<style>body{margin:0;background:#fbf8f4;color:#2c2226;font:18px/1.6 Georgia,serif;text-align:center;padding:25vh 24px 0}button{min-height:48px;padding:0 24px;border:0;border-radius:2px;background:#681122;color:#fff8f0;font:600 17px Georgia,serif;margin-top:14px}#l{font-size:15px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}</style></head><body>
+<p>Đang mở trang GitHub…</p><p>Nếu máy nhảy sang ứng dụng GitHub: quay lại đây, sao chép link dưới, rồi dán vào thanh địa chỉ của Safari.</p><p id="l"></p><button id="c" type="button">Sao chép link</button>
+<script>{
+// chuyển trang không kèm thao tác chạm để iPhone không tự mở ứng dụng GitHub
+const u='https://github.com/ThachLy2027/thiep-cuoi/'+(location.hash=='#xem'?'tree/main/nhac':'upload/main/nhac');
+document.getElementById('l').textContent=u;
+document.getElementById('c').onclick=e=>navigator.clipboard.writeText(u).then(()=>e.target.textContent='Đã sao chép').catch(()=>{});
+setTimeout(()=>location.href=u,1500);
+}</script></body></html>
